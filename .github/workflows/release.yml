@@ -1,0 +1,13 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  staging:
+    uses: ./.github/workflows/_deploy-app.yml
+    with:
+      environment: staging
+    secrets:
+      AZURE_CREDS: ${{ secrets.AZURE_CREDENTIALS_STAGING }}
