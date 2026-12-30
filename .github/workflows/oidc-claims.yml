@@ -1,0 +1,36 @@
+name: OIDC claims
+
+# Prints the claims (never the token) of an OIDC token requested for a throwaway
+# audience, to compare GitHub's real subjects with gh keyshed's predictions.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/oidc-claims.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  no-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - &claims
+        name: Print OIDC claims
+        shell: python
+        run: |
+          import base64, json, os, urllib.request
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=keyshed-claims-test"
+          req = urllib.request.Request(url, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          payload = json.load(urllib.request.urlopen(req))["value"].split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+          for k in ("sub", "iss", "repository", "repository_owner_id", "repository_id", "environment", "ref", "event_name"):
+              print(f"{k}={claims.get(k)}")
+
+  production:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - *claims
