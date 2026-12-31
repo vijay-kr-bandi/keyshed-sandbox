@@ -19,11 +19,16 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     # Deploys the web app
     steps:
       - uses: actions/checkout@v4
       - name: Azure login
         uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }} # service principal JSON
+          client-id: ${{ vars.AZURE_CLIENT_ID_AZURE_CREDENTIALS }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID_AZURE_CREDENTIALS }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID_AZURE_CREDENTIALS }}
       - run: az webapp list --output table
